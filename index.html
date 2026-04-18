@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GAINZEE · EG TERMINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #020806;
+  --panel:    #04110c;
+  --panel2:   #061810;
+  --border:   #0a2a1e;
+  --green:    #00ff9c;
+  --green-dim:#00b870;
+  --green-d2: #007a4a;
+  --teal:     #00e6c8;
+  --gold:     #ffd700;
+  --amber:    #ffa940;
+  --red:      #ff3d5e;
+  --red-dim:  #c42440;
+  --bright:   #aaffdd;
+  --text:     #4daf8a;
+  --muted:    #1f5540;
+  --dim:      #0a3a2a;
+  --white:    #e8fff4;
+  --egypt-red: #ce1126;
+  --egypt-gold: #c09300;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 28px 26px 1fr 82px;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(0,255,156,0.02) 2px, rgba(0,255,156,0.02) 3px);
+  pointer-events: none; z-index: 999;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%);
+  pointer-events: none; z-index: 998;
+}
+#topbar { background: #020a06; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 10px; gap: 14px; font-size: 10px; position: relative; }
+.brand { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.brand-mark { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--green); position: relative; }
+.brand-mark::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: var(--green); animation: glow 2s infinite; }
+@keyframes glow { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.brand-text { color: var(--green); font-weight: 700; letter-spacing: 1px; font-size: 10px; }
+.brand-flag { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; }
+.flag-bar { width: 4px; height: 10px; }
+.flag-r { background: var(--egypt-red); }
+.flag-w { background: #ffffff; }
+.flag-b { background: #000000; }
+.brand-sub { color: var(--muted); font-size: 9px; font-style: italic; margin-left: 6px; }
+.top-center { flex: 1; display: flex; justify-content: center; gap: 20px; font-size: 10px; }
+.tc-label { color: var(--muted); margin-right: 3px; }
+.tc-val { color: var(--white); font-weight: 500; }
+.tc-big { font-family: 'Orbitron', monospace; color: var(--green); font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+.top-right { display: flex; gap: 14px; align-items: center; font-size: 10px; flex-shrink: 0; }
+.tr-live { display: flex; align-items: center; gap: 4px; color: var(--green); font-weight: 700; letter-spacing: 1px; }
+.tr-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: glow 1s infinite; box-shadow: 0 0 8px var(--green); }
+.tr-time { color: var(--text); }
+.mkt-status { padding: 2px 7px; border: 1px solid var(--green-d2); color: var(--green); font-size: 9px; letter-spacing: 0.5px; }
+#ticker-bar { background: #020a06; border-bottom: 1px solid var(--border); display: flex; align-items: center; overflow: hidden; padding: 0 8px; gap: 18px; font-size: 9.5px; position: relative; }
+.ticker-item { display:flex; gap:5px; white-space:nowrap; flex-shrink:0; }
+.ti-sym { color: var(--text); font-weight: 500; }
+.ti-val { color: var(--white); font-weight: 500; }
+.ti-up { color: var(--green); }
+.ti-dn { color: var(--red); }
+.ti-sep { color: var(--dim); }
+#main { display: grid; grid-template-columns: 240px 1fr 270px; gap: 1px; background: var(--border); overflow: hidden; }
+.col { background: var(--bg); display: flex; flex-direction: column; overflow: hidden; gap: 1px; }
+.panel { background: var(--panel); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+.panel-hdr { padding: 4px 8px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #02120a; flex-shrink: 0; }
+.p-title { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
+.p-title::before { content: '▸ '; color: var(--green); }
+.p-badge { color: var(--text); font-size: 8.5px; }
+.p-badge.live { color: var(--green); }
+.p-badge.egx { color: var(--gold); }
+#left { padding: 1px; gap: 1px; }
+.user-block { padding: 10px 10px 8px; }
+.u-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.u-avatar { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--teal)); display: flex; align-items: center; justify-content: center; color: var(--bg); font-size: 9px; font-weight: 700; }
+.u-id { font-family: 'Orbitron', monospace; color: var(--green); font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+.u-sub { color: var(--muted); font-size: 9px; margin-top: 1px; }
+.u-stats { display: flex; flex-direction: column; gap: 4px; }
+.u-stat { display: flex; justify-content: space-between; font-size: 10px; padding: 2px 0; border-bottom: 1px dotted var(--dim); }
+.u-stat:last-child { border: none; }
+.u-stat-lbl { color: var(--text); }
+.u-stat-val { color: var(--white); font-weight: 500; }
+.u-stat-val.green { color: var(--green); }
+.u-stat-val.gold { color: var(--gold); }
+.u-stat-val.red { color: var(--red); }
+.alloc-block { padding: 8px 10px; }
+.alloc-title { color: var(--muted); font-size: 9px; margin-bottom: 6px; letter-spacing: 0.5px; }
+.alloc-bar { height: 8px; display: flex; border-radius: 1px; overflow: hidden; margin-bottom: 5px; }
+.alloc-seg { height: 100%; }
+.alloc-eq { background: var(--green); flex: 52; }
+.alloc-bd { background: var(--teal); flex: 28; }
+.alloc-tb { background: var(--amber); flex: 12; }
+.alloc-fx { background: var(--red); flex: 8; }
+.alloc-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; font-size: 9px; }
+.al-row { display: flex; gap: 4px; align-items: center; }
+.al-dot { width: 6px; height: 6px; border-radius: 1px; }
+.al-dot.eq { background: var(--green); }
+.al-dot.bd { background: var(--teal); }
+.al-dot.tb { background: var(--amber); }
+.al-dot.fx { background: var(--red); }
+.pnl-card { background: var(--panel); border: 1px solid var(--border); padding: 10px; }
+.pnl-lbl { color: var(--muted); font-size: 9px; letter-spacing: 1px; margin-bottom: 4px; }
+.pnl-val { font-family: 'Orbitron', monospace; color: var(--green); font-size: 16px; font-weight: 700; letter-spacing: 0.3px; line-height: 1; text-shadow: 0 0 15px rgba(0,255,156,0.3); }
+.pnl-sub { color: var(--text); font-size: 9px; margin-top: 3px; }
+.pnl-spark { margin-top: 8px; height: 30px; display: flex; align-items: flex-end; gap: 1px; }
+.pnl-bar { flex: 1; background: var(--green); opacity: 0.5; border-radius: 1px; }
+.pnl-bar.strong { opacity: 0.9; box-shadow: 0 0 4px var(--green); }
+.holding-row { padding: 4px 8px; border-bottom: 1px dotted var(--dim); font-size: 9px; display: grid; grid-template-columns: 1fr auto auto; gap: 5px; align-items: center; }
+.holding-row:last-child { border: none; }
+.h-name { color: var(--white); font-size: 9.5px; font-weight: 500; }
+.h-ticker { color: var(--muted); font-size: 8px; }
+.h-val { font-family: 'Orbitron', monospace; color: var(--white); font-size: 10px; font-weight: 500; text-align: right; }
+.h-chg { font-size: 9px; min-width: 38px; text-align: right; }
+.h-chg.up { color: var(--green); }
+.h-chg.dn { color: var(--red); }
+#center { display: grid; grid-template-rows: auto 1fr auto auto; overflow: hidden; background: var(--border); gap: 1px; }
+.chart-section { background: var(--panel); padding: 10px 12px; position: relative; overflow: hidden; min-height: 360px; }
+.chart-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; position: relative; z-index: 2; }
+.chart-title { font-family: 'Orbitron', monospace; color: var(--gold); font-size: 15px; font-weight: 700; letter-spacing: 0.5px; text-shadow: 0 0 20px rgba(255,215,0,0.25); }
+.chart-desc { color: var(--muted); font-size: 9.5px; margin-top: 2px; font-style: italic; }
+.chart-instrument-tabs { display: flex; gap: 0; font-size: 9px; margin-top: 6px; }
+.cit { padding: 3px 10px; color: var(--muted); border: 1px solid var(--border); border-right: none; cursor: pointer; letter-spacing: 0.3px; }
+.cit:last-child { border-right: 1px solid var(--border); }
+.cit.active { color: var(--gold); background: rgba(255,215,0,0.05); border-color: var(--egypt-gold); }
+.chart-timeframes { display: flex; gap: 0; font-size: 9px; margin-top: 4px; }
+.ctf { padding: 2px 8px; color: var(--muted); border: 1px solid var(--border); border-right: none; cursor: pointer; }
+.ctf:last-child { border-right: 1px solid var(--border); }
+.ctf.active { color: var(--green); background: rgba(0,255,156,0.08); border-color: var(--green-d2); }
+.chart-right { text-align: right; }
+.chart-price { font-family: 'Orbitron', monospace; color: var(--green); font-size: 24px; font-weight: 700; letter-spacing: 0.5px; text-shadow: 0 0 20px rgba(0,255,156,0.3); line-height: 1; }
+.chart-price .unit { font-size: 14px; color: var(--muted); }
+.chart-chg { color: var(--green); font-size: 10px; margin-top: 4px; font-weight: 500; }
+.chart-chg span { color: var(--muted); }
+.ai-decision { position: absolute; top: 72px; left: 12px; background: rgba(2,12,8,0.88); border: 1px solid var(--green-d2); padding: 8px 10px; font-size: 9px; min-width: 240px; z-index: 3; backdrop-filter: blur(4px); }
+.aid-hdr { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; border-bottom: 1px dotted var(--green-d2); padding-bottom: 4px; }
+.aid-hdr::before { content: '▸ '; }
+.aid-row { display: flex; justify-content: space-between; padding: 1px 0; }
+.aid-lbl { color: var(--muted); }
+.aid-val { color: var(--white); }
+.aid-val.hl { color: var(--green); font-weight: 600; }
+.aid-val.warn { color: var(--amber); }
+.aid-val.halal { color: var(--teal); }
+#chart-canvas { width: 100%; height: 320px; display: block; position: relative; z-index: 1; }
+.depth-card { background: rgba(2,12,8,0.88); border: 1px solid var(--green-d2); padding: 6px 8px; font-size: 9px; position: absolute; bottom: 10px; left: 12px; width: 250px; z-index: 3; backdrop-filter: blur(4px); }
+.depth-hdr { color: var(--green); font-size: 9px; margin-bottom: 4px; letter-spacing: 0.5px; }
+.depth-hdr span { color: var(--muted); margin-left: 8px; }
+.depth-row { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; padding: 1px 0; align-items: center; }
+.dr-price { font-family: 'Orbitron', monospace; font-weight: 600; min-width: 40px; font-size: 9.5px; }
+.dr-price.ask { color: var(--red); }
+.dr-price.bid { color: var(--green); }
+.dr-bar { height: 8px; border-radius: 1px; }
+.dr-bar.ask { background: rgba(255,61,94,0.3); }
+.dr-bar.bid { background: rgba(0,255,156,0.3); }
+.dr-qty { color: var(--text); font-family: 'JetBrains Mono', monospace; text-align: right; min-width: 42px; font-size: 9px; }
+.dr-spread { color: var(--amber); text-align: center; padding: 2px 0; font-size: 9px; letter-spacing: 0.5px; margin: 2px 0; border-top: 1px dotted var(--dim); border-bottom: 1px dotted var(--dim); }
+#volume-canvas { width: 100%; height: 40px; display: block; }
+.feeds-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--border); max-height: 168px; }
+.feed-col { background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+.feed-body { overflow-y: auto; flex: 1; }
+.feed-body::-webkit-scrollbar { width: 3px; }
+.feed-body::-webkit-scrollbar-track { background: var(--panel); }
+.feed-body::-webkit-scrollbar-thumb { background: var(--dim); }
+.feed-row { padding: 3px 8px; font-size: 9px; display: flex; gap: 6px; align-items: baseline; border-bottom: 1px solid #02170e; }
+.feed-time { color: var(--muted); font-size: 8.5px; flex-shrink: 0; min-width: 44px; }
+.feed-tag { font-size: 8.5px; font-weight: 700; letter-spacing: 0.5px; min-width: 46px; flex-shrink: 0; }
+.ft-news { color: var(--gold); }
+.ft-cbe { color: var(--teal); }
+.ft-egx { color: var(--green); }
+.ft-fx { color: var(--amber); }
+.ft-mena { color: var(--green-dim); }
+.ft-lesson { color: var(--gold); }
+.feed-text { color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-text strong { color: var(--white); font-weight: 500; }
+#right { padding: 1px; gap: 1px; }
+.macro-card { padding: 6px 8px; }
+.macro-row { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; font-size: 9.5px; padding: 3px 0; border-bottom: 1px dotted var(--dim); align-items: center; }
+.macro-row:last-child { border: none; }
+.m-lbl { color: var(--white); font-size: 9.5px; }
+.m-sub { color: var(--muted); font-size: 8px; margin-top: 1px; }
+.m-val { font-family: 'Orbitron', monospace; color: var(--gold); font-size: 10px; font-weight: 600; }
+.m-chg { color: var(--muted); font-size: 8.5px; min-width: 34px; text-align: right; }
+.m-chg.up { color: var(--green); }
+.m-chg.dn { color: var(--red); }
+.yield-chart { padding: 8px 10px; }
+.yield-bars { display: flex; align-items: flex-end; gap: 4px; height: 50px; margin-bottom: 6px; }
+.yield-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.yield-bar { width: 100%; background: linear-gradient(180deg, var(--gold), var(--egypt-gold)); border-radius: 1px 1px 0 0; box-shadow: 0 0 6px rgba(255,215,0,0.3); transition: height 1s; }
+.yield-lbl { font-size: 8px; color: var(--muted); letter-spacing: 0.3px; }
+.yield-val { font-family: 'Orbitron', monospace; font-size: 9px; color: var(--gold); margin-top: 2px; font-weight: 600; }
+.sector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 8px; }
+.sec-tile { padding: 5px 7px; border-radius: 2px; font-size: 9px; display: flex; justify-content: space-between; align-items: center; }
+.sec-name { color: var(--white); font-weight: 500; }
+.sec-val { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 9.5px; }
+.ds-row { display: flex; justify-content: space-between; padding: 3px 10px; font-size: 9px; border-bottom: 1px dotted var(--dim); align-items: center; }
+.ds-row:last-child { border: none; }
+.ds-name { color: var(--white); font-size: 9.5px; }
+.ds-status { color: var(--green); font-size: 9px; }
+.ds-latency { color: var(--muted); font-size: 8.5px; }
+.fx-row { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; padding: 3px 8px; border-bottom: 1px dotted var(--dim); font-size: 9px; align-items: center; }
+.fx-row:last-child { border: none; }
+.fx-pair { color: var(--white); font-weight: 500; }
+.fx-flag { font-size: 10px; margin-right: 3px; }
+.fx-rate { font-family: 'Orbitron', monospace; color: var(--white); font-size: 10px; font-weight: 500; }
+.fx-chg { font-size: 8.5px; min-width: 36px; text-align: right; }
+.term-block { padding: 6px 10px; font-size: 9px; line-height: 1.55; color: var(--text); overflow: hidden; flex: 1; }
+.term-line { margin-bottom: 3px; }
+.term-cmd { color: var(--green); }
+.term-prompt { color: var(--gold); }
+.term-val { color: var(--white); }
+.term-comment { color: var(--muted); }
+.term-str { color: var(--teal); }
+.term-num { color: var(--amber); }
+.term-cursor { display: inline-block; width: 6px; height: 11px; background: var(--green); animation: blink 1s infinite; vertical-align: middle; }
+@keyframes blink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+#bottom { background: #020a06; border-top: 1px solid var(--border); padding: 8px 10px; position: relative; }
+.bot-kicker { color: var(--muted); font-size: 9px; margin-bottom: 6px; font-style: italic; }
+.bot-kicker span { color: var(--green); font-style: normal; font-weight: 600; }
+.bot-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.bot-card { background: var(--panel); border: 1px solid var(--border); padding: 5px 7px; }
+.bot-lbl { color: var(--muted); font-size: 8px; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bot-val { font-family: 'Orbitron', monospace; color: var(--green); font-size: 13px; font-weight: 700; margin-top: 2px; }
+.bot-val.gold { color: var(--gold); }
+.bot-val.red { color: var(--red); }
+.bot-val.teal { color: var(--teal); }
+.bot-val.amber { color: var(--amber); }
+.bot-sub { color: var(--text); font-size: 8px; margin-top: 1px; }
+.scrollable { overflow-y: auto; }
+.scrollable::-webkit-scrollbar { width: 3px; }
+.scrollable::-webkit-scrollbar-track { background: var(--panel); }
+.scrollable::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <span class="brand-text">GAINZEE/EG·TERMINAL</span>
+    <div class="brand-flag">
+      <div class="flag-bar flag-r"></div>
+      <div class="flag-bar flag-w"></div>
+      <div class="flag-bar flag-b"></div>
+    </div>
+    <span class="brand-sub">— Egyptian markets intelligence</span>
+  </div>
+  <div class="top-center">
+    <span><span class="tc-label">EGX30</span><span class="tc-big" id="egx30-val">27,841</span></span>
+    <span><span class="tc-label">EGX70</span><span class="tc-val" style="color:var(--green)">8,420 +2.1%</span></span>
+    <span><span class="tc-label">EGX100</span><span class="tc-val" style="color:var(--green)">12,580 +1.8%</span></span>
+    <span><span class="tc-label">USD/EGP</span><span class="tc-val" style="color:var(--red)">48.65 +0.4%</span></span>
+    <span><span class="tc-label">CBE RATE</span><span class="tc-val" style="color:var(--gold)">27.25%</span></span>
+  </div>
+  <div class="top-right">
+    <span class="mkt-status">EGX · OPEN</span>
+    <div class="tr-live"><div class="tr-dot"></div>LIVE</div>
+    <span class="tr-time" id="time-disp">--:--:--</span>
+  </div>
+</div>
+<div id="ticker-bar"></div>
+<div id="main">
+  <div class="col" id="left">
+    <div class="panel">
+      <div class="user-block">
+        <div class="u-row">
+          <div class="u-avatar">AH</div>
+          <div>
+            <div class="u-id">ahmed_eg</div>
+            <div class="u-sub">Cairo · joined Oct 2025</div>
+          </div>
+        </div>
+        <div class="u-stats">
+          <div class="u-stat"><span class="u-stat-lbl">portfolio</span><span class="u-stat-val green">EGP 142,830</span></div>
+          <div class="u-stat"><span class="u-stat-lbl">today p&amp;l</span><span class="u-stat-val green">+3,210</span></div>
+          <div class="u-stat"><span class="u-stat-lbl">all-time</span><span class="u-stat-val green">+18.4%</span></div>
+          <div class="u-stat"><span class="u-stat-lbl">positions</span><span class="u-stat-val">12</span></div>
+          <div class="u-stat"><span class="u-stat-lbl">halal filter</span><span class="u-stat-val gold">ON ✓</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="p-title">ALLOCATION</span><span class="p-badge">LIVE</span></div>
+      <div class="alloc-block">
+        <div class="alloc-title">BY ASSET CLASS</div>
+        <div class="alloc-bar">
+          <div class="alloc-seg alloc-eq"></div>
+          <div class="alloc-seg alloc-bd"></div>
+          <div class="alloc-seg alloc-tb"></div>
+          <div class="alloc-seg alloc-fx"></div>
+        </div>
+        <div class="alloc-legend">
+          <div class="al-row"><span class="al-dot eq"></span><span style="color:var(--white)">Equities 52%</span></div>
+          <div class="al-row"><span class="al-dot bd"></span><span style="color:var(--white)">Bonds 28%</span></div>
+          <div class="al-row"><span class="al-dot tb"></span><span style="color:var(--white)">T-Bills 12%</span></div>
+          <div class="al-row"><span class="al-dot fx"></span><span style="color:var(--white)">FX/Cash 8%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="p-title">P&amp;L CURVE</span><span class="p-badge live">24h</span></div>
+      <div class="pnl-card">
+        <div class="pnl-lbl">TODAY (EGP)</div>
+        <div class="pnl-val">+3,210</div>
+        <div class="pnl-sub">+2.3% vs EGX +1.34%</div>
+        <div class="pnl-spark" id="pnl-spark"></div>
+      </div>
+    </div>
+    <div class="panel" style="flex:1">
+      <div class="panel-hdr"><span class="p-title">EGX HOLDINGS</span><span class="p-badge egx">12</span></div>
+      <div class="scrollable" style="flex:1">
+        <div class="holding-row"><div><div class="h-name">COMI</div><div class="h-ticker">Comm. Intl Bank · Banking</div></div><div class="h-val">49.62</div><div class="h-chg up">+2.3%</div></div>
+        <div class="holding-row"><div><div class="h-name">HRHO</div><div class="h-ticker">EFG Hermes · Financial</div></div><div class="h-val">15.80</div><div class="h-chg up">+1.1%</div></div>
+        <div class="holding-row"><div><div class="h-name">SWDY</div><div class="h-ticker">Elsewedy Electric · Ind.</div></div><div class="h-val">8.45</div><div class="h-chg dn">-0.8%</div></div>
+        <div class="holding-row"><div><div class="h-name">EKHW</div><div class="h-ticker">Egypt Kuwait Holding</div></div><div class="h-val">22.30</div><div class="h-chg up">+3.4%</div></div>
+        <div class="holding-row"><div><div class="h-name">TMGH</div><div class="h-ticker">Talaat Moustafa · RE</div></div><div class="h-val">18.60</div><div class="h-chg up">+4.2%</div></div>
+        <div class="holding-row"><div><div class="h-name">ORAS</div><div class="h-ticker">Orascom Construction</div></div><div class="h-val">6.12</div><div class="h-chg dn">-1.9%</div></div>
+        <div class="holding-row"><div><div class="h-name">MFPC</div><div class="h-ticker">Misr Fertilizers · Mat.</div></div><div class="h-val">33.70</div><div class="h-chg up">+0.5%</div></div>
+        <div class="holding-row"><div><div class="h-name">ETEL</div><div class="h-ticker">Telecom Egypt</div></div><div class="h-val">27.40</div><div class="h-chg up">+1.8%</div></div>
+        <div class="holding-row"><div><div class="h-name">OCDI</div><div class="h-ticker">Orascom Dev · RE</div></div><div class="h-val">11.25</div><div class="h-chg up">+2.1%</div></div>
+        <div class="holding-row"><div><div class="h-name">PHDC</div><div class="h-ticker">Palm Hills Dev · RE</div></div><div class="h-val">4.88</div><div class="h-chg dn">-0.3%</div></div>
+        <div class="holding-row"><div><div class="h-name">ABUK</div><div class="h-ticker">Abou Kir Fertilizers</div></div><div class="h-val">45.20</div><div class="h-chg up">+1.5%</div></div>
+        <div class="holding-row"><div><div class="h-name">JUFO</div><div class="h-ticker">Juhayna Food · Cons.</div></div><div class="h-val">7.85</div><div class="h-chg up">+0.9%</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col" id="center">
+    <div class="chart-section">
+      <div class="chart-top">
+        <div>
+          <div class="chart-title">EGX30 INDEX · 5-min</div>
+          <div class="chart-desc">CBE oracle · Egyptian Exchange live feed · updating every 250ms</div>
+          <div class="chart-instrument-tabs">
+            <div class="cit active">📈 EGX30</div>
+            <div class="cit">EGX70</div>
+            <div class="cit">🏦 BONDS</div>
+            <div class="cit">💵 T-BILLS</div>
+            <div class="cit">💱 FX</div>
+            <div class="cit">🥇 GOLD</div>
+          </div>
+          <div class="chart-timeframes">
+            <div class="ctf">1H</div>
+            <div class="ctf">1D</div>
+            <div class="ctf active">1W</div>
+            <div class="ctf">1M</div>
+            <div class="ctf">3M</div>
+            <div class="ctf">1Y</div>
+          </div>
+        </div>
+        <div class="chart-right">
+          <div class="chart-price" id="big-price">27,841<span class="unit"> pts</span></div>
+          <div class="chart-chg">+368.2 <span>(+1.34%)</span> · vol EGP 2.4B</div>
+        </div>
+      </div>
+      <div class="ai-decision">
+        <div class="aid-hdr">GAINZEE AI · EGX30 · 10:21:47 EET</div>
+        <div class="aid-row"><span class="aid-lbl">current</span><span class="aid-val">27,841 pts</span></div>
+        <div class="aid-row"><span class="aid-lbl">ai fair value</span><span class="aid-val hl">29,100 pts</span></div>
+        <div class="aid-row"><span class="aid-lbl">upside</span><span class="aid-val hl">+4.5%</span></div>
+        <div class="aid-row"><span class="aid-lbl">12M target</span><span class="aid-val hl">31,200</span></div>
+        <div class="aid-row"><span class="aid-lbl">signal</span><span class="aid-val hl">BULLISH</span></div>
+        <div class="aid-row"><span class="aid-lbl">confidence</span><span class="aid-val hl">82 / 100</span></div>
+        <div class="aid-row"><span class="aid-lbl">risk tier</span><span class="aid-val warn">MODERATE</span></div>
+        <div class="aid-row"><span class="aid-lbl">halal filter</span><span class="aid-val halal">ON ✓</span></div>
+      </div>
+      <canvas id="chart-canvas"></canvas>
+      <div class="depth-card">
+        <div class="depth-hdr">BID / ASK · COMI EGX <span>EGP</span></div>
+        <div class="depth-row"><span class="dr-price ask">49.80</span><div class="dr-bar ask" style="width:30%"></div><span class="dr-qty">8,421</span></div>
+        <div class="depth-row"><span class="dr-price ask">49.72</span><div class="dr-bar ask" style="width:55%"></div><span class="dr-qty">22,867</span></div>
+        <div class="depth-row"><span class="dr-price ask">49.68</span><div class="dr-bar ask" style="width:72%"></div><span class="dr-qty">37,202</span></div>
+        <div class="dr-spread">SPREAD 0.08 · MID 49.64 EGP</div>
+        <div class="depth-row"><span class="dr-price bid">49.56</span><div class="dr-bar bid" style="width:90%"></div><span class="dr-qty">24,842</span></div>
+        <div class="depth-row"><span class="dr-price bid">49.48</span><div class="dr-bar bid" style="width:65%"></div><span class="dr-qty">18,330</span></div>
+        <div class="depth-row"><span class="dr-price bid">49.40</span><div class="dr-bar bid" style="width:40%"></div><span class="dr-qty">13,841</span></div>
+      </div>
+      <canvas id="volume-canvas" style="margin-top:8px"></canvas>
+    </div>
+    <div class="feeds-row">
+      <div class="feed-col">
+        <div class="panel-hdr"><span class="p-title">CBE &amp; MACRO</span><span class="p-badge">LIVE</span></div>
+        <div class="feed-body" id="feed-cbe"></div>
+      </div>
+      <div class="feed-col">
+        <div class="panel-hdr"><span class="p-title">EGX NEWS</span><span class="p-badge">42</span></div>
+        <div class="feed-body" id="feed-egx"></div>
+      </div>
+      <div class="feed-col">
+        <div class="panel-hdr"><span class="p-title">AI INSIGHTS</span><span class="p-badge live">LIVE</span></div>
+        <div class="feed-body" id="feed-ai"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col" id="right">
+    <div class="panel">
+      <div class="panel-hdr"><span class="p-title">EG MACRO INDICATORS</span></div>
+      <div class="macro-card">
+        <div class="macro-row"><div><div class="m-lbl">CBE Rate</div><div class="m-sub">Overnight lending</div></div><div class="m-val">27.25%</div><div class="m-chg">0.00</div></div>
+        <div class="macro-row"><div><div class="m-lbl">Inflation</div><div class="m-sub">CPI annual</div></div><div class="m-val">18.7%</div><div class="m-chg dn">-0.4</div></div>
+        <div class="macro-row"><div><div class="m-lbl">GDP Growth</div><div class="m-sub">Q4 2025 · YoY</div></div><div class="m-val">4.1%</div><div class="m-chg up">+0.3</div></div>
+        <div class="macro-row"><div><div class="m-lbl">Reserves</div><div class="m-sub">FX · USD bn</div></div><div class="m-val">$46.4B</div><div class="m-chg up">+2.1%</div></div>
+        <div class="macro-row"><div><div class="m-lbl">Trade Bal</div><div class="m-sub">Monthly · USD</div></div><div class="m-val">-$3.2B</div><div class="m-chg up">+8.4%</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="p-title">EG TREASURY YIELDS</span><span class="p-badge egx">GOV</span></div>
+      <div class="yield-chart">
+        <div class="yield-bars">
+          <div class="yield-bar-wrap"><div class="yield-bar" style="height:62%"></div><div class="yield-lbl">3M</div><div class="yield-val">25.8%</div></div>
+          <div class="yield-bar-wrap"><div class="yield-bar" style="height:72%"></div><div class="yield-lbl">6M</div><div class="yield-val">26.4%</div></div>
+          <div class="yield-bar-wrap"><div class="yield-bar" style="height:82%"></div><div class="yield-lbl">1Y</div><div class="yield-val">27.1%</div></div>
+          <div class="yield-bar-wrap"><div class="yield-bar" style="height:90%"></div><div class="yield-lbl">3Y</div><div class="yield-val">25.2%</div></div>
+          <div class="yield-bar-wrap"><div class="yield-bar" style="height:85%"></div><div class="yield-lbl">5Y</div><div class="yield-val">22.8%</div></div>
+          <div class="yield-bar-wrap"><div class="yield-bar" style="height:78%"></div><div class="yield-lbl">10Y</div><div class="yield-val">19.4%</div></div>
+        </div>
+        <div style="font-size:8.5px;color:var(--muted);text-align:center;margin-top:4px;font-style:italic">Inverted curve signals rate-cut expectations</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="p-title">EGX SECTORS TODAY</span></div>
+      <div class="sector-grid">
+        <div class="sec-tile" style="background:rgba(0,255,156,0.18);border:1px solid rgba(0,255,156,0.35)"><span class="sec-name">🏦 Banking</span><span class="sec-val" style="color:var(--green)">+2.8%</span></div>
+        <div class="sec-tile" style="background:rgba(0,255,156,0.14);border:1px solid rgba(0,255,156,0.3)"><span class="sec-name">🏢 Real Est</span><span class="sec-val" style="color:var(--green)">+2.4%</span></div>
+        <div class="sec-tile" style="background:rgba(0,255,156,0.1);border:1px solid rgba(0,255,156,0.25)"><span class="sec-name">📡 Telecom</span><span class="sec-val" style="color:var(--green)">+1.9%</span></div>
+        <div class="sec-tile" style="background:rgba(0,255,156,0.08);border:1px solid rgba(0,255,156,0.2)"><span class="sec-name">⚒ Materials</span><span class="sec-val" style="color:var(--green)">+1.6%</span></div>
+        <div class="sec-tile" style="background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.2)"><span class="sec-name">🍞 Food</span><span class="sec-val" style="color:var(--gold)">+0.4%</span></div>
+        <div class="sec-tile" style="background:rgba(255,61,94,0.08);border:1px solid rgba(255,61,94,0.2)"><span class="sec-name">🏥 Health</span><span class="sec-val" style="color:var(--red)">-0.8%</span></div>
+        <div class="sec-tile" style="background:rgba(255,61,94,0.12);border:1px solid rgba(255,61,94,0.25)"><span class="sec-name">🏭 Industry</span><span class="sec-val" style="color:var(--red)">-1.2%</span></div>
+        <div class="sec-tile" style="background:rgba(255,61,94,0.18);border:1px solid rgba(255,61,94,0.35)"><span class="sec-name">⛽ Energy</span><span class="sec-val" style="color:var(--red)">-2.3%</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="p-title">FX VS EGP</span><span class="p-badge live">LIVE</span></div>
+      <div class="fx-row"><span class="fx-pair"><span class="fx-flag">🇺🇸</span>USD/EGP</span><span class="fx-rate">48.65</span><span class="fx-chg" style="color:var(--red)">+0.4%</span></div>
+      <div class="fx-row"><span class="fx-pair"><span class="fx-flag">🇪🇺</span>EUR/EGP</span><span class="fx-rate">52.81</span><span class="fx-chg" style="color:var(--red)">+0.3%</span></div>
+      <div class="fx-row"><span class="fx-pair"><span class="fx-flag">🇬🇧</span>GBP/EGP</span><span class="fx-rate">61.42</span><span class="fx-chg" style="color:var(--green)">-0.1%</span></div>
+      <div class="fx-row"><span class="fx-pair"><span class="fx-flag">🇸🇦</span>SAR/EGP</span><span class="fx-rate">12.97</span><span class="fx-chg" style="color:var(--red)">+0.4%</span></div>
+      <div class="fx-row"><span class="fx-pair"><span class="fx-flag">🇦🇪</span>AED/EGP</span><span class="fx-rate">13.24</span><span class="fx-chg" style="color:var(--red)">+0.4%</span></div>
+      <div class="fx-row"><span class="fx-pair">🥇 Gold /oz</span><span class="fx-rate">EGP 136K</span><span class="fx-chg" style="color:var(--green)">+1.2%</span></div>
+    </div>
+    <div class="panel" style="flex:1">
+      <div class="panel-hdr"><span class="p-title">GAINZEE AI</span><span class="p-badge live">RUNNING</span></div>
+      <div class="term-block">
+        <div class="term-line"><span class="term-prompt">&gt;</span> <span class="term-cmd">gainzee.query</span>(<span class="term-str">"EGX30 fair value given CBE 27.25%"</span>)</div>
+        <div class="term-line"><span class="term-comment">  analyzing CBE · fred · yahoo...</span></div>
+        <div class="term-line"><span class="term-cmd">fair_value</span> = <span class="term-num">29,100</span> <span class="term-comment">// +4.5% upside</span></div>
+        <div class="term-line"><span class="term-cmd">halal.check</span>(<span class="term-str">"COMI"</span>) → <span class="term-num">True</span></div>
+        <div class="term-line"><span class="term-cmd">sector.rotation</span>() → <span class="term-str">"banking+RE lead"</span></div>
+        <div class="term-line"><span class="term-prompt">&gt;</span> <span class="term-cmd">yield.curve</span>(<span class="term-str">"EG"</span>)</div>
+        <div class="term-line"><span class="term-comment">  inverted: 1Y &gt; 10Y → rate cut expected</span></div>
+        <div class="term-line"><span class="term-cmd">recommendation</span> = <span class="term-str">"accumulate"</span></div>
+        <div class="term-line"><span class="term-prompt">&gt;</span> <span class="term-cursor"></span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="p-title">DATA FEEDS</span></div>
+      <div class="ds-row"><span class="ds-name">EGX Live</span><span class="ds-status">● live</span><span class="ds-latency">2ms</span></div>
+      <div class="ds-row"><span class="ds-name">CBE Oracle</span><span class="ds-status">● live</span><span class="ds-latency">5ms</span></div>
+      <div class="ds-row"><span class="ds-name">FRED Data</span><span class="ds-status">● live</span><span class="ds-latency">28ms</span></div>
+      <div class="ds-row"><span class="ds-name">Yahoo Finance</span><span class="ds-status">● live</span><span class="ds-latency">42ms</span></div>
+      <div class="ds-row"><span class="ds-name">Reuters MENA</span><span class="ds-status">● live</span><span class="ds-latency">18ms</span></div>
+      <div class="ds-row"><span class="ds-name">Gemini 2.5</span><span class="ds-status">● active</span><span class="ds-latency">420ms</span></div>
+    </div>
+  </div>
+</div>
+<div id="bottom">
+  <div class="bot-kicker">EGX daily snapshot — <span>top movers &amp; instruments</span></div>
+  <div class="bot-row">
+    <div class="bot-card"><div class="bot-lbl">🏦 COMI · Banking</div><div class="bot-val">49.62</div><div class="bot-sub" style="color:var(--green)">+2.3% · vol 2.4M</div></div>
+    <div class="bot-card"><div class="bot-lbl">🏢 TMGH · Real Estate</div><div class="bot-val">18.60</div><div class="bot-sub" style="color:var(--green)">+4.2% · vol 1.8M</div></div>
+    <div class="bot-card"><div class="bot-lbl">🏦 EKHW · Holding</div><div class="bot-val">22.30</div><div class="bot-sub" style="color:var(--green)">+3.4% · vol 0.9M</div></div>
+    <div class="bot-card"><div class="bot-lbl">📡 ETEL · Telecom</div><div class="bot-val">27.40</div><div class="bot-sub" style="color:var(--green)">+1.8% · vol 1.1M</div></div>
+    <div class="bot-card"><div class="bot-lbl">💵 T-Bill 1Y · Yield</div><div class="bot-val gold">27.10%</div><div class="bot-sub" style="color:var(--gold)">auction Thu</div></div>
+    <div class="bot-card"><div class="bot-lbl">🏦 EG 10Y Bond</div><div class="bot-val teal">19.40%</div><div class="bot-sub" style="color:var(--green)">-0.15 bps</div></div>
+    <div class="bot-card"><div class="bot-lbl">💱 USD/EGP Spot</div><div class="bot-val red">48.65</div><div class="bot-sub" style="color:var(--red)">+0.4% intraday</div></div>
+    <div class="bot-card"><div class="bot-lbl">🥇 Gold EGP/oz</div><div class="bot-val amber">136,420</div><div class="bot-sub" style="color:var(--green)">+1.2% ATH</div></div>
+  </div>
+</div>
+<script>
+function updateClock() {
+  const now = new Date();
+  const t = now.toLocaleTimeString('en-GB');
+  document.getElementById('time-disp').textContent = t + ' EET';
+}
+setInterval(updateClock, 1000); updateClock();
+const tickerData = [
+  {s:'EGX30', v:'27,841', c:'+1.34%', up:true},
+  {s:'EGX70', v:'8,420', c:'+2.1%', up:true},
+  {s:'EGX100', v:'12,580', c:'+1.8%', up:true},
+  {s:'COMI', v:'49.62', c:'+2.3%', up:true},
+  {s:'HRHO', v:'15.80', c:'+1.1%', up:true},
+  {s:'SWDY', v:'8.45', c:'-0.8%', up:false},
+  {s:'EKHW', v:'22.30', c:'+3.4%', up:true},
+  {s:'TMGH', v:'18.60', c:'+4.2%', up:true},
+  {s:'ORAS', v:'6.12', c:'-1.9%', up:false},
+  {s:'ETEL', v:'27.40', c:'+1.8%', up:true},
+  {s:'ABUK', v:'45.20', c:'+1.5%', up:true},
+  {s:'USD/EGP', v:'48.65', c:'+0.4%', up:false},
+  {s:'EUR/EGP', v:'52.81', c:'+0.3%', up:false},
+  {s:'GOLD EGP', v:'136,420', c:'+1.2%', up:true},
+  {s:'T-BILL 1Y', v:'27.10%', c:'', up:true},
+  {s:'EG 10Y', v:'19.40%', c:'-15bp', up:true},
+  {s:'CBE RATE', v:'27.25%', c:'HOLD', up:true},
+  {s:'CPI', v:'18.7%', c:'-0.4', up:true},
+  {s:'BRENT', v:'$84.20', c:'-0.8%', up:false},
+];
+const tk = document.getElementById('ticker-bar');
+tk.innerHTML = tickerData.concat(tickerData).map(d => `<div class="ticker-item"><span class="ti-sym">${d.s}</span><span class="ti-val">${d.v}</span>${d.c ? `<span class="${d.up?'ti-up':'ti-dn'}">${d.c}</span>` : ''}<span class="ti-sep">·</span></div>`).join('');
+const spark = document.getElementById('pnl-spark');
+const heights = [15,22,20,28,32,38,35,45,50,48,55,62,65,70,68,75,80,82,88,92];
+spark.innerHTML = heights.map((h,i)=>`<div class="pnl-bar ${i>=heights.length-5?'strong':''}" style="height:${h}%"></div>`).join('');
+const cbe = [
+  {t:'10:21:03', tag:'CBE', cls:'ft-cbe', text:'Central Bank <strong>holds rates at 27.25%</strong> · unchanged'},
+  {t:'10:15:42', tag:'MACRO', cls:'ft-cbe', text:'FX reserves climb to <strong>$46.4B</strong> · +2.1% MoM'},
+  {t:'10:08:17', tag:'CBE', cls:'ft-cbe', text:'Next T-Bill auction Thursday · <strong>EGP 120B target</strong>'},
+  {t:'09:54:05', tag:'MACRO', cls:'ft-cbe', text:'<strong>CPI 18.7%</strong> · 4th consecutive monthly decline'},
+  {t:'09:42:31', tag:'FX', cls:'ft-fx', text:'USD/EGP opens <strong>48.65</strong> · stable vs overnight'},
+  {t:'09:30:18', tag:'CBE', cls:'ft-cbe', text:'MPC meeting minutes: <strong>dovish tilt emerging</strong>'},
+  {t:'09:15:44', tag:'MENA', cls:'ft-mena', text:'Saudi rate decision due 14:00 GST · mkt expects hold'},
+  {t:'09:03:22', tag:'FX', cls:'ft-fx', text:'Gold rallies to <strong>EGP 136,420/oz</strong> · new ATH'},
+];
+const egx = [
+  {t:'10:18:42', tag:'EGX', cls:'ft-egx', text:'<strong>COMI</strong> announces Q1 earnings beat · EPS +18.4%'},
+  {t:'10:12:05', tag:'NEWS', cls:'ft-news', text:'<strong>TMGH</strong> wins bid for New Capital mega-project'},
+  {t:'10:05:18', tag:'EGX', cls:'ft-egx', text:'<strong>EKHW</strong> declares dividend · EGP 1.20 / share'},
+  {t:'09:58:33', tag:'NEWS', cls:'ft-news', text:'Banking sector rally continues · index +2.8%'},
+  {t:'09:48:11', tag:'EGX', cls:'ft-egx', text:'<strong>ETEL</strong> to partner with Vodafone on 5G rollout'},
+  {t:'09:35:27', tag:'NEWS', cls:'ft-news', text:'Orascom Construction signs $800M Saudi contract'},
+  {t:'09:22:04', tag:'EGX', cls:'ft-egx', text:'Foreign buyers net purchasers · <strong>EGP 420M inflow</strong>'},
+  {t:'09:10:52', tag:'NEWS', cls:'ft-news', text:'ABUK raises fertilizer prices · +8% export boost'},
+];
+const ai = [
+  {t:'10:22:10', tag:'AI', cls:'ft-lesson', text:'<strong>EGX30 BULLISH</strong> · 82% confidence · 12M target 31,200'},
+  {t:'10:19:38', tag:'SIGNAL', cls:'ft-egx', text:'<strong>COMI 8.4x P/E</strong> · cheap vs peer avg 11.2x'},
+  {t:'10:14:05', tag:'LESSON', cls:'ft-lesson', text:'What is an inverted yield curve? · <strong>+25 XP</strong>'},
+  {t:'10:08:22', tag:'AI', cls:'ft-lesson', text:'Banking sector: <strong>STRONG BUY</strong> · rate hold benefits'},
+  {t:'10:01:17', tag:'HALAL', cls:'ft-egx', text:'All 12 holdings pass Halal filter · Shariah compliant'},
+  {t:'09:52:40', tag:'ALERT', cls:'ft-news', text:'TMGH breaks above 18.00 resistance · buy signal'},
+  {t:'09:45:03', tag:'AI', cls:'ft-lesson', text:'T-Bill 1Y at 27.1% · <strong>attractive risk-free rate</strong>'},
+  {t:'09:38:18', tag:'LESSON', cls:'ft-lesson', text:'Understanding EG sovereign bonds · <strong>+30 XP</strong>'},
+];
+function renderFeed(id, data) {
+  document.getElementById(id).innerHTML = data.map(f => `<div class="feed-row"><span class="feed-time">${f.t}</span><span class="feed-tag ${f.cls}">${f.tag}</span><span class="feed-text">${f.text}</span></div>`).join('');
+}
+renderFeed('feed-cbe', cbe);
+renderFeed('feed-egx', egx);
+renderFeed('feed-ai', ai);
+const canvas = document.getElementById('chart-canvas');
+const ctx = canvas.getContext('2d');
+const volCanvas = document.getElementById('volume-canvas');
+const volCtx = volCanvas.getContext('2d');
+let chartData = [];
+function generateData(n=260) {
+  let val = 27200;
+  const data = [];
+  for(let i=0;i<n;i++){
+    const trend = i > 180 ? 1.8 : (i > 100 ? 0.6 : 0.1);
+    val += (Math.random()-0.38) * 6 + trend;
+    val = Math.max(26800, Math.min(28400, val));
+    data.push({price: val, vol: Math.random()*0.6+0.3});
+  }
+  return data;
+}
+function sizeCanvases() {
+  const dpr = window.devicePixelRatio || 1;
+  const cw = canvas.clientWidth || canvas.parentElement.clientWidth - 24;
+  const ch = canvas.clientHeight || 320;
+  canvas.width = cw * dpr; canvas.height = ch * dpr;
+  canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const vw = volCanvas.clientWidth || volCanvas.parentElement.clientWidth - 24;
+  const vh = 40;
+  volCanvas.width = vw * dpr; volCanvas.height = vh * dpr;
+  volCanvas.style.width = vw + 'px'; volCanvas.style.height = vh + 'px';
+  volCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function drawChart() {
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
+  ctx.clearRect(0, 0, W, H);
+  if(chartData.length < 2) return;
+  const pMin = Math.min(...chartData.map(d=>d.price)) - 50;
+  const pMax = Math.max(...chartData.map(d=>d.price)) + 50;
+  const range = pMax - pMin;
+  const n = chartData.length;
+  const px = i => (i / (n-1)) * W;
+  const py = p => H - ((p - pMin) / range) * H;
+  ctx.strokeStyle = 'rgba(10,42,30,0.8)';
+  ctx.lineWidth = 0.5;
+  for(let g=0;g<=6;g++){ const y = (g/6) * H; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  for(let g=0;g<=10;g++){ const x = (g/10) * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(77,175,138,0.6)';
+  ctx.font = '9px JetBrains Mono';
+  ctx.textAlign = 'right';
+  for(let g=0;g<=5;g++){ const y = (g/5) * H; const val = (pMax - (g/5)*range).toFixed(0); ctx.fillText(val, W - 4, y + 3); }
+  ctx.textAlign = 'left';
+  ctx.beginPath();
+  ctx.moveTo(px(0), H);
+  chartData.forEach((d,i) => ctx.lineTo(px(i), py(d.price)));
+  ctx.lineTo(px(n-1), H);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(0,255,156,0.25)');
+  grad.addColorStop(0.5, 'rgba(0,255,156,0.08)');
+  grad.addColorStop(1, 'rgba(0,255,156,0)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.beginPath();
+  chartData.forEach((d,i)=>{ if(i===0) ctx.moveTo(px(i), py(d.price)); else ctx.lineTo(px(i), py(d.price)); });
+  ctx.strokeStyle = '#00ff9c';
+  ctx.lineWidth = 1.3;
+  ctx.shadowColor = '#00ff9c';
+  ctx.shadowBlur = 8;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  const last = chartData[n-1];
+  const lx = px(n-1), ly = py(last.price);
+  ctx.beginPath();
+  ctx.arc(lx, ly, 3, 0, Math.PI*2);
+  ctx.fillStyle = '#00ff9c';
+  ctx.shadowColor = '#00ff9c';
+  ctx.shadowBlur = 12;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(0,255,156,0.9)';
+  ctx.fillRect(W - 70, ly - 8, 66, 16);
+  ctx.fillStyle = '#02110c';
+  ctx.font = 'bold 10px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText(last.price.toFixed(0), W - 37, ly + 3);
+  ctx.textAlign = 'left';
+  [40, 95, 150, 200, 235].forEach(i => {
+    if(i < n) {
+      const x = px(i), y = py(chartData[i].price);
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI*2);
+      ctx.fillStyle = i === 235 ? '#ff3d5e' : '#ffd700';
+      ctx.fill();
+    }
+  });
+}
+function drawVolume() {
+  const W = volCanvas.clientWidth;
+  const H = 40;
+  volCtx.clearRect(0, 0, W, H);
+  if(chartData.length < 2) return;
+  const n = chartData.length;
+  const barW = (W / n) * 0.75;
+  chartData.forEach((d, i) => {
+    const x = (i / (n-1)) * W - barW/2;
+    const isUp = i === 0 || d.price >= chartData[i-1].price;
+    const h = d.vol * H * 0.9;
+    volCtx.fillStyle = isUp ? 'rgba(0,255,156,0.6)' : 'rgba(255,61,94,0.6)';
+    volCtx.fillRect(x, H - h, barW, h);
+  });
+}
+chartData = generateData(260);
+window.addEventListener('resize', () => { sizeCanvases(); drawChart(); drawVolume(); });
+setTimeout(() => { sizeCanvases(); drawChart(); drawVolume(); }, 50);
+let price = 27841;
+setInterval(() => {
+  price += (Math.random() - 0.4) * 12 + 1.5;
+  price = Math.max(27500, Math.min(28100, price));
+  chartData.push({price, vol: Math.random()*0.6 + 0.3});
+  if(chartData.length > 300) chartData.shift();
+  drawChart();
+  drawVolume();
+  document.getElementById('big-price').innerHTML = Math.floor(price).toLocaleString() + '<span class="unit"> pts</span>';
+  document.getElementById('egx30-val').textContent = Math.floor(price).toLocaleString();
+}, 700);
+</script>
+</body>
+</html>
